@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Point to Point | Crear cuenta{% endblock %}
+
+{% block body_class %}bg-cover-page{% endblock %}
+
+{% block extra_css %}
+<style>
+  
+  .register-card {
+    background: rgba(11, 18, 32, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 24px;
+    padding: 2rem;
+    animation: fadeUp 0.5s ease-out;
+  }
+  
+  .form-control-glass {
+    background: rgba(11, 18, 32, 0.6);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    color: white;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  
+  .form-control-glass:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    background: rgba(11, 18, 32, 0.8);
+  }
+  
+  .form-control-glass::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+  
+  .form-select-glass {
+    background: rgba(11, 18, 32, 0.6);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    color: white;
+    transition: all 0.2s;
+    width: 100%;
+    cursor: pointer;
+  }
+  
+  .form-select-glass option {
+    background: #0f172a;
+    color: white;
+  }
+  
+  .form-select-glass:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+  }
+  
+  .form-label-glass {
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    display: block;
+  }
+  
+  .btn-register {
+    background: #3b82f6;
+    border: none;
+    padding: 0.85rem 2rem;
+    font-weight: 600;
+    font-size: 1rem;
+    border-radius: 50px;
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+    transition: all 0.2s;
+  }
+  
+  .btn-register:hover {
+    background: #60a5fa;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.4);
+  }
+  
+  .link-login {
+    color: #60a5fa;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  
+  .link-login:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+  }
+  
+  .register-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.5rem;
+  }
+  
+  .register-subtitle {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .register-icon {
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  
+  .register-icon i {
+    font-size: 3rem;
+    color: #3b82f6;
+    background: rgba(59, 130, 246, 0.15);
+    padding: 0.75rem;
+    border-radius: 60px;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+  
+  .error-message {
+    background: rgba(220, 38, 38, 0.15);
+    border: 1px solid rgba(220, 38, 38, 0.4);
+    border-radius: 12px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    color: #fca5a5;
+    font-size: 0.85rem;
+  }
+  
+  .field-error {
+    color: #fca5a5;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+  }
+  
+  .help-text {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.7rem;
+    margin-top: 0.25rem;
+  }
+  
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  
+  @media (max-width: 768px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    .register-card {
+      padding: 1.5rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="col-lg-8">
+    <div class="register-card">
+      
+      <div class="register-icon">
+        <i class="bi bi-person-plus-fill"></i>
+      </div>
+      
+      <h3 class="register-title text-center">Crear cuenta</h3>
+      <p class="register-subtitle text-center">Regístrate para comenzar a usar Point to Point</p>
+      
+      <form method="post" novalidate>
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+          <div class="error-message">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+        
+        <div class="form-grid">
+          <div>
+            <label class="form-label-glass">
+              <i class="bi bi-person me-1"></i>Nombre completo
+            </label>
+            <input type="text" name="nombre_completo" class="form-control-glass" 
+                   placeholder="Ej: Juan Pérez García" value="{{ form.nombre_completo.value|default:'' }}">
+            {% if form.nombre_completo.errors %}
+              <div class="field-error">{{ form.nombre_completo.errors.0 }}</div>
+            {% endif %}
+          </div>
+          
+          <div>
+            <label class="form-label-glass">
+              <i class="bi bi-envelope me-1"></i>Correo electrónico
+            </label>
+            <input type="email" name="email" class="form-control-glass" 
+                   placeholder="ejemplo@correo.com" value="{{ form.email.value|default:'' }}">
+            {% if form.email.errors %}
+              <div class="field-error">{{ form.email.errors.0 }}</div>
+            {% endif %}
+          </div>
+          
+          <div>
+            <label class="form-label-glass">
+              <i class="bi bi-telephone me-1"></i>Teléfono
+            </label>
+            <input type="tel" name="telefono" class="form-control-glass" 
+                   placeholder="55 1234 5678" value="{{ form.telefono.value|default:'' }}">
+            {% if form.telefono.errors %}
+              <div class="field-error">{{ form.telefono.errors.0 }}</div>
+            {% endif %}
+          </div>
+          
+          <div>
+            <label class="form-label-glass">
+              <i class="bi bi-geo-alt me-1"></i>Dirección
+            </label>
+            <input type="text" name="direccion" class="form-control-glass" 
+                   placeholder="Calle, número, colonia" value="{{ form.direccion.value|default:'' }}">
+            {% if form.direccion.errors %}
+              <div class="field-error">{{ form.direccion.errors.0 }}</div>
+            {% endif %}
+          </div>
+          
+          <div>
+            <label class="form-label-glass">
+              <i class="bi bi-card-text me-1"></i>Tipo de documento
+            </label>
+            <select name="tipo_documento" class="form-select-glass">
+              <option value="">Selecciona</option>
+              <option value="INE" {% if form.tipo_documento.value == "INE" %}selected{% endif %}>INE / Credencial</option>
+              <option value="Pasaporte" {% if form.tipo_documento.value == "Pasaporte" %}selected{% endif %}>Pasaporte</option>
+              <option value="RFC" {% if form.tipo_documento.value == "RFC" %}selected{% endif %}>RFC</option>
+            </select>
+            {% if form.tipo_documento.errors %}
+              <div class="field-error">{{ form.tipo_documento.errors.0 }}</div>
+            {% endif %}
+          </div>
+          
+          <div>
+            <label class="form-label-glass">
+              <i class="bi bi-qr-code me-1"></i>Número de documento
+            </label>
+            <input type="text" name="numero_documento" class="form-control-glass" 
+                   placeholder="Número de identificación" value="{{ form.numero_documento.value|default:'' }}">
+            {% if form.numero_documento.errors %}
+              <div class="field-error">{{ form.numero_documento.errors.0 }}</div>
+            {% endif %}
+          </div>
+          
+          <div>
+            <label class="form-label-glass">
+              <i class="bi bi-lock me-1"></i>Contraseña
+            </label>
+            <input type="password" name="password1" class="form-control-glass" 
+                   placeholder="••••••••">
+            <div class="help-text">Mínimo 8 caracteres</div>
+            {% if form.password1.errors %}
+              <div class="field-error">{{ form.password1.errors.0 }}</div>
+            {% endif %}
+          </div>
+          
+          <div>
+            <label class="form-label-glass">
+              <i class="bi bi-shield-lock me-1"></i>Confirmar contraseña
+            </label>
+            <input type="password" name="password2" class="form-control-glass" 
+                   placeholder="••••••••">
+            {% if form.password2.errors %}
+              <div class="field-error">{{ form.password2.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+        
+        <div class="d-flex flex-column flex-md-row align-items-center gap-3 mt-4">
+          <button type="submit" class="btn-register w-100 w-md-auto">
+            <i class="bi bi-person-plus me-2"></i>Crear cuenta
+          </button>
+          
+          <a href="{% url 'login' %}" class="link-login text-center w-100 w-md-auto">
+            <i class="bi bi-box-arrow-in-right me-1"></i>¿Ya tienes cuenta? Iniciar sesión
+          </a>
+        </div>
+      </form>
+      
+    </div>
+  </div>
+</div>
+{% endblock %}

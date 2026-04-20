@@ -1,0 +1,109 @@
+.brand-logo {
+  height: 28px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.card .card-body h2 {
+  font-weight: 700;
+  font-size: 2rem;
+}
+
+.badge-pendiente   { background:#6c757d; }
+.badge-en-ruta     { background:#ffc107; color:#212529; }
+.badge-en-transito { background:#ffc107; color:#212529; }
+.badge-entregado   { background:#198754; }
+
+.table td, .table th { vertical-align: middle; }
+
+.navbar .btn.nav-link { color:#fff; text-decoration:none; }
+.navbar .btn.nav-link:hover { color:#e9ecef; }
+
+.brand-logo {
+  height: 28px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+@media (min-width: 992px) {
+  .brand-logo { height: 28px; }
+}
+
+body { background-color: #f8fafc; }
+.card .card-body h2 { font-weight: 100; font-size: 2rem; }
+
+.hero {
+  position: relative;
+  min-height: 48vh;
+  border-radius: .5rem;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  margin-top: .5rem;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,.55));
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero .btn {
+  padding: .7rem 1.25rem;
+}
+
+@media (max-width: 575.98px) {
+  .hero { min-height: 42vh; }
+}
+
+body.bg-cover-page {
+  min-height: 100vh;
+  background-image: url("/static/img/fondo_admin.png");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  position: relative;
+}
+
+body.bg-cover-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.bg-cover-page nav.navbar,
+body.bg-cover-page .container {
+  position: relative;
+  z-index: 1;
+}
+
+body.bg-cover-page{
+  min-height: 100vh;
+  background-image: url("/static/img/fondo_admin.png");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  position: relative;
+}
+body.bg-cover-page::before{
+  content:""; position:fixed; inset:0; background: rgba(0,0,0,.45);
+  pointer-events:none; z-index:0;
+}
+body.bg-cover-page nav.navbar,
+body.bg-cover-page .container { position: relative; z-index: 1; }
+

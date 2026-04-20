@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Registrar Cliente{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">Registrar Cliente</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button class="btn btn-primary" type="submit">Registrar</button>
+</form>
+
+{% endblock %}

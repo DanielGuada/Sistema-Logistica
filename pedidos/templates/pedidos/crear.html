@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Point to Point | Crear Pedido{% endblock %}
+
+{% block body_class %}admin-cover-page{% endblock %}
+
+{% block extra_css %}
+<style>
+  
+  body.admin-cover-page {
+    background-image: url("{% static 'img/admin_dashboard.png' %}");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  
+  body.admin-cover-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.25) 100%);
+    backdrop-filter: blur(2px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  body.admin-cover-page nav.navbar,
+  body.admin-cover-page .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .glass-form {
+    background: rgba(11, 18, 32, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease-out;
+  }
+  
+  .glass-form:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+  }
+  
+  .glass-form .card-header {
+    background: rgba(11, 18, 32, 0.5);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1.25rem 1.5rem;
+  }
+  
+  .glass-form .card-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0;
+  }
+  
+  .glass-form .card-header p {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.85rem;
+    margin: 0.25rem 0 0 0;
+  }
+  
+  .glass-form .card-body {
+    padding: 1.5rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+  
+  .form-label-glass {
+    display: block;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .form-label-glass i {
+    color: #60a5fa;
+    margin-right: 0.35rem;
+    width: 1.2rem;
+  }
+  
+  .form-label-glass .required {
+    color: #f87171;
+    margin-left: 0.25rem;
+  }
+  
+  .form-control-glass {
+    width: 100%;
+    background: rgba(11, 18, 32, 0.6);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    color: white;
+    transition: all 0.2s;
+  }
+  
+  .form-control-glass:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    background: rgba(11, 18, 32, 0.8);
+  }
+  
+  .form-control-glass::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+  
+  select.form-control-glass {
+    cursor: pointer;
+  }
+  
+  select.form-control-glass option {
+    background: #0f172a;
+    color: white;
+  }
+  
+  textarea.form-control-glass {
+    resize: vertical;
+    min-height: 80px;
+  }
+  
+  .help-text {
+    display: block;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.7rem;
+    margin-top: 0.35rem;
+  }
+  
+  .help-text i {
+    margin-right: 0.25rem;
+  }
+  
+  .field-error {
+    background: rgba(220, 38, 38, 0.15);
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    margin-top: 0.5rem;
+    color: #fca5a5;
+    font-size: 0.75rem;
+  }
+  
+  .field-error i {
+    margin-right: 0.35rem;
+  }
+  
+  .buttons-container {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  
+  .btn-primary-glass {
+    background: rgba(59, 130, 246, 0.2);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    border-radius: 40px;
+    padding: 0.6rem 1.5rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: #60a5fa;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .btn-primary-glass:hover {
+    background: rgba(59, 130, 246, 0.3);
+    border-color: rgba(59, 130, 246, 0.6);
+    transform: translateY(-1px);
+    color: white;
+  }
+  
+  .btn-outline-glass {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 40px;
+    padding: 0.6rem 1.5rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .btn-outline-glass:hover {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: rgba(59, 130, 246, 0.4);
+    transform: translateY(-1px);
+    color: white;
+  }
+  
+  .info-box {
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  
+  .info-box i {
+    font-size: 1.25rem;
+    color: #60a5fa;
+  }
+  
+  .info-box-text {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+  }
+  
+  .info-box-text strong {
+    color: #60a5fa;
+  }
+  
+  .tips-section {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  .tips-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 0.75rem;
+  }
+  
+  .tips-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  
+  .tips-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  
+  .tips-list li i {
+    color: #60a5fa;
+    font-size: 0.7rem;
+  }
+  
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+  
+  .form-grid .full-width {
+    grid-column: span 2;
+  }
+  
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    
+    .form-grid .full-width {
+      grid-column: span 1;
+    }
+    
+    .glass-form .card-header h2 {
+      font-size: 1.25rem;
+    }
+    
+    .glass-form .card-body {
+      padding: 1rem;
+    }
+    
+    .tips-list {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .buttons-container {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <div class="glass-form">
+        <div class="card-header">
+          <h2>
+            <i class="bi bi-basket2-fill"></i> Crear Pedido
+          </h2>
+          <p>Complete los datos del nuevo pedido</p>
+        </div>
+        
+        <div class="card-body">
+          
+          <div class="info-box">
+            <i class="bi bi-info-circle-fill"></i>
+            <div class="info-box-text">
+              <strong>Flujo del pedido:</strong> Al crear un pedido, se iniciará con estado 
+              <strong>"Pendiente"</strong>. Luego podrá asignarlo a un repartidor para su entrega.
+            </div>
+          </div>
+          
+          <form method="POST" novalidate>
+            {% csrf_token %}
+            
+            <div class="form-grid">
+              {% for field in form %}
+                <div class="form-group {% if forloop.last %}full-width{% endif %}">
+                  <label class="form-label-glass" for="{{ field.id_for_label }}">
+                    <i class="bi 
+                      {% if 'cliente' in field.name %}bi-person
+                      {% elif 'direccion' in field.name %}bi-geo-alt
+                      {% elif 'fecha' in field.name %}bi-calendar
+                      {% elif 'total' in field.name %}bi-calculator
+                      {% elif 'estado' in field.name %}bi-truck
+                      {% else %}bi-pencil
+                      {% endif %}"></i>
+                    {{ field.label }}
+                    {% if field.field.required %}
+                      <span class="required">*</span>
+                    {% endif %}
+                  </label>
+                  
+                  {{ field }}
+                  
+                  {% if field.help_text %}
+                    <div class="help-text">
+                      <i class="bi bi-info-circle"></i> {{ field.help_text }}
+                    </div>
+                  {% endif %}
+                  
+                  {% if field.errors %}
+                    <div class="field-error">
+                      <i class="bi bi-exclamation-triangle-fill"></i>
+                      {{ field.errors.0 }}
+                    </div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+            
+            <div class="tips-section">
+              <div class="tips-title">
+                <i class="bi bi-lightbulb me-1"></i>Consejos útiles
+              </div>
+              <ul class="tips-list">
+                <li><i class="bi bi-check-circle"></i> Verifique los datos del cliente antes de crear</li>
+                <li><i class="bi bi-calculator"></i> El total se calcula automáticamente con los productos</li>
+                <li><i class="bi bi-shield-lock"></i> Todos los datos se almacenan de forma segura</li>
+                <li><i class="bi bi-clock-history"></i> Los pedidos pendientes se revisan diariamente</li>
+              </ul>
+            </div>
+            
+            <div class="buttons-container">
+              <button type="submit" class="btn-primary-glass">
+                <i class="bi bi-check-lg"></i> Crear Pedido
+              </button>
+              <a href="/dashboard/admin/" class="btn-outline-glass">
+                <i class="bi bi-arrow-left"></i> Volver al panel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    if (form) {
+      const inputs = form.querySelectorAll('input, select, textarea');
+      inputs.forEach(input => {
+        input.classList.add('form-control-glass');
+      });
+    }
+  });
+</script>
+{% endblock %}

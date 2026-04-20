@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Point to Point | Mis pagos{% endblock %}
+
+{% block body_class %}bg-cover-page{% endblock %}
+
+{% block extra_css %}
+<style>
+  
+  body.bg-cover-page {
+    background-image: url("{% static 'img/dashboard_cliente.png' %}");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  body.bg-cover-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.25) 100%);
+    backdrop-filter: blur(2px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body.bg-cover-page nav.navbar,
+  body.bg-cover-page .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .glass-table {
+    background: rgba(11, 18, 32, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    animation: fadeUp 0.5s ease-out;
+  }
+  
+  .glass-table:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+  }
+
+  .glass-table .card-header {
+    background: rgba(11, 18, 32, 0.5);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1rem 1.25rem;
+  }
+  
+  .glass-table .card-header h5 {
+    font-weight: 600;
+    color: white;
+  }
+  
+  .glass-table .card-header h5 i {
+    color: #60a5fa;
+    margin-right: 0.5rem;
+  }
+
+  .pagos-table {
+    width: 100%;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  
+  .pagos-table thead th {
+    background: rgba(11, 18, 32, 0.4);
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  .pagos-table tbody td {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    vertical-align: middle;
+  }
+  
+  .pagos-table tbody tr {
+    transition: all 0.2s ease;
+  }
+  
+  .pagos-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.05);
+  }
+  
+  .pagos-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .badge-metodo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 50px;
+  }
+  
+  .badde-tarjeta {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+  
+  .badge-transferencia {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  
+  .badge-efectivo {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+  
+  .badge-paypal {
+    background: rgba(0, 118, 255, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(0, 118, 255, 0.3);
+  }
+  
+  .badge-default {
+    background: rgba(100, 116, 139, 0.2);
+    color: #94a3b8;
+    border: 1px solid rgba(100, 116, 139, 0.3);
+  }
+
+  .page-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.5rem;
+  }
+  
+  .page-subtitle {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .btn-back {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 40px;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .btn-back:hover {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: rgba(59, 130, 246, 0.4);
+    transform: translateY(-1px);
+    color: white;
+  }
+  
+  .btn-pdf {
+    background: rgba(220, 38, 38, 0.15);
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    border-radius: 40px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: #fca5a5;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  
+  .btn-pdf:hover {
+    background: rgba(220, 38, 38, 0.25);
+    border-color: rgba(220, 38, 38, 0.5);
+    transform: translateY(-1px);
+    color: white;
+  }
+
+  .empty-row td {
+    padding: 3rem !important;
+    text-align: center;
+  }
+  
+  .empty-icon {
+    font-size: 3rem;
+    color: rgba(255, 255, 255, 0.2);
+    margin-bottom: 1rem;
+  }
+  
+  .empty-text {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.9rem;
+  }
+
+  .pago-id, .pedido-id {
+    font-weight: 600;
+    color: white;
+    font-family: monospace;
+    font-size: 0.85rem;
+  }
+
+  .monto-amount {
+    font-weight: 700;
+    color: #60a5fa;
+    font-size: 0.95rem;
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .page-title {
+      font-size: 1.5rem;
+    }
+    
+    .pagos-table thead th {
+      font-size: 0.65rem;
+      padding: 0.75rem 0.5rem;
+    }
+    
+    .pagos-table tbody td {
+      padding: 0.75rem 0.5rem;
+      font-size: 0.75rem;
+    }
+    
+    .btn-pdf {
+      padding: 0.25rem 0.6rem;
+      font-size: 0.65rem;
+    }
+    
+    .badge-metodo {
+      padding: 0.25rem 0.6rem;
+      font-size: 0.65rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  
+  <div class="page-title">Mis pagos</div>
+  <div class="page-subtitle">
+    <i class="bi bi-credit-card-2-front me-1"></i>Consulta el historial completo de tus transacciones
+  </div>
+
+  <div class="glass-table">
+    <div class="card-header">
+      <h5 class="m-0">
+        <i class="bi bi-credit-card-2-front"></i>
+        Historial de pagos
+        <span class="ms-2 small text-white-50 fw-normal">
+          ({{ pagos|length }} pagos)
+        </span>
+      </h5>
+    </div>
+
+    <div class="table-responsive">
+      <table class="pagos-table">
+        <thead>
+          <tr>
+            <th>Pago</th>
+            <th>Pedido</th>
+            <th>Método</th>
+            <th>Monto</th>
+            <th>Fecha</th>
+            <th class="text-center">Factura</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for r in pagos %}
+            {# r = (pago_id, pedido_id, metodo_pago, monto, fecha) #}
+            <tr>
+              <td>
+                <span class="pago-id">#{{ r.0 }}</span>
+              </td>
+              <td>
+                <span class="pedido-id">#{{ r.1 }}</span>
+              </td>
+              <td>
+                {% with metodo=r.2|default:"—" %}
+                  {% if metodo == 'Tarjeta' or metodo == 'Tarjeta de crédito' or metodo == 'Tarjeta de débito' %}
+                    <span class="badge-metodo badde-tarjeta">
+                      <i class="bi bi-credit-card"></i>{{ metodo }}
+                    </span>
+                  {% elif metodo == 'Transferencia' or metodo == 'Transferencia bancaria' %}
+                    <span class="badge-metodo badge-transferencia">
+                      <i class="bi bi-bank2"></i>{{ metodo }}
+                    </span>
+                  {% elif metodo == 'Efectivo' or metodo == 'Contra entrega' %}
+                    <span class="badge-metodo badge-efectivo">
+                      <i class="bi bi-cash"></i>{{ metodo }}
+                    </span>
+                  {% elif metodo == 'PayPal' %}
+                    <span class="badge-metodo badge-paypal">
+                      <i class="bi bi-paypal"></i>{{ metodo }}
+                    </span>
+                  {% else %}
+                    <span class="badge-metodo badge-default">
+                      <i class="bi bi-question-circle"></i>{{ metodo }}
+                    </span>
+                  {% endif %}
+                {% endwith %}
+              </td>
+              <td class="monto-amount">${{ r.3 }}</td>
+              <td>
+                <i class="bi bi-calendar3 me-1 text-white-50"></i>
+                {{ r.4|default:"—" }}
+              </td>
+              <td class="text-center">
+                <a class="btn-pdf" href="{% url 'factura_pdf' r.1 %}">
+                  <i class="bi bi-file-earmark-pdf"></i> PDF
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr class="empty-row">
+              <td colspan="6">
+                <div class="empty-icon">
+                  <i class="bi bi-receipt"></i>
+                </div>
+                <div class="empty-text">
+                  Aún no tienes pagos registrados
+                </div>
+                <div class="empty-text small mt-1">
+                  Cuando realices tu primer pago, aparecerá aquí
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <a href="/dashboard/cliente/" class="btn-back">
+      <i class="bi bi-arrow-left"></i>
+      Volver al panel
+    </a>
+  </div>
+  
+</div>
+{% endblock %}

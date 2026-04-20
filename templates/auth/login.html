@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Point to Point | Iniciar sesión{% endblock %}
+
+{% block body_class %}bg-cover-page{% endblock %}
+
+{% block extra_css %}
+<style>
+  
+  .login-card {
+    background: rgba(11, 18, 32, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 24px;
+    padding: 2rem;
+    animation: fadeUp 0.5s ease-out;
+  }
+  
+  .form-control-glass {
+    background: rgba(11, 18, 32, 0.6);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    color: white;
+    transition: all 0.2s;
+  }
+  
+  .form-control-glass:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    background: rgba(11, 18, 32, 0.8);
+  }
+  
+  .form-control-glass::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+  
+  .form-label-glass {
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+  
+  .btn-login {
+    background: #3b82f6;
+    border: none;
+    padding: 0.85rem;
+    font-weight: 600;
+    font-size: 1rem;
+    border-radius: 50px;
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+    transition: all 0.2s;
+    width: 100%;
+  }
+  
+  .btn-login:hover {
+    background: #60a5fa;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.4);
+  }
+  
+  .link-register {
+    color: #60a5fa;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  
+  .link-register:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+  }
+  
+  .login-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.5rem;
+  }
+  
+  .login-subtitle {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .login-icon {
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  
+  .login-icon i {
+    font-size: 3rem;
+    color: #3b82f6;
+    background: rgba(59, 130, 246, 0.15);
+    padding: 0.75rem;
+    border-radius: 60px;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+  
+  .error-message {
+    background: rgba(220, 38, 38, 0.15);
+    border: 1px solid rgba(220, 38, 38, 0.4);
+    border-radius: 12px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    color: #fca5a5;
+    font-size: 0.85rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="col-md-5 col-lg-4">
+    <div class="login-card">
+      
+      <div class="login-icon">
+        <i class="bi bi-box-arrow-in-right"></i>
+      </div>
+      
+      <h3 class="login-title text-center">Bienvenido</h3>
+      <p class="login-subtitle text-center">Accede a tu cuenta de cliente</p>
+      
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+          <label class="form-label-glass">
+            <i class="bi bi-person me-1"></i>Usuario
+          </label>
+          <input type="text" name="username" class="form-control-glass w-100" 
+                 autocomplete="username" placeholder="Ej: juanperez" required>
+        </div>
+        
+        <div class="mb-3">
+          <label class="form-label-glass">
+            <i class="bi bi-lock me-1"></i>Contraseña
+          </label>
+          <input type="password" name="password" class="form-control-glass w-100" 
+                 autocomplete="current-password" placeholder="••••••••" required>
+        </div>
+        
+        {% if form.errors %}
+        <div class="error-message">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i>
+          Usuario o contraseña incorrectos. Por favor, inténtalo de nuevo.
+        </div>
+        {% endif %}
+        
+        <button type="submit" class="btn-login mt-2">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+        </button>
+      </form>
+      
+      <p class="text-center mt-4 mb-0">
+        <span class="text-white-50">¿No tienes cuenta?</span>
+        <a href="/accounts/register/" class="link-register ms-1">
+          Crear una cuenta <i class="bi bi-arrow-right"></i>
+        </a>
+      </p>
+      
+    </div>
+  </div>
+</div>
+{% endblock %}

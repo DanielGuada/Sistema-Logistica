@@ -1,0 +1,561 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Point to Point | Plataforma de Logística Profesional{% endblock %}
+
+{% block body_class %}bg-cover-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+  body.bg-cover-page {
+    background-image: url("{% static 'img/fondo_admin.png' %}");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  body.bg-cover-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body.bg-cover-page nav.navbar,
+  body.bg-cover-page .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-wrap {
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+  }
+
+  .hero-subtitle {
+    max-width: 720px;
+    margin: 0 auto;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.1rem;
+  }
+
+  .glass-card {
+    background: rgba(11, 18, 32, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .glass-card .text-muted {
+    color: rgba(255, 255, 255, 0.70) !important;
+  }
+
+  .feature-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(59, 130, 246, 0.2);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #60a5fa;
+    font-size: 1.3rem;
+  }
+
+  .btn-login {
+    background: #3b82f6;
+    border: none;
+    padding: 0.85rem 2.5rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+    transition: all 0.2s;
+    color: #fff;
+  }
+
+  .btn-login:hover {
+    background: #60a5fa;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.4);
+    color: #fff;
+  }
+
+  .btn-register {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(4px);
+    padding: 0.85rem 2.5rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    transition: all 0.2s;
+    color: #fff;
+  }
+
+  .btn-register:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
+    color: #fff;
+  }
+
+  .stat-card {
+    background: rgba(11, 18, 32, 0.7);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    border-radius: 20px;
+    padding: 1.2rem;
+    transition: all 0.2s;
+  }
+
+  .stat-card:hover {
+    border-color: rgba(59, 130, 246, 0.5);
+    transform: translateY(-3px);
+  }
+
+  .stat-number {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #60a5fa;
+  }
+
+  #coverage-map {
+    height: 320px;
+    width: 100%;
+    border-radius: 16px;
+    background: #0f172a;
+    z-index: 1;
+  }
+
+  .map-container {
+    background: rgba(11, 18, 32, 0.72);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 1.2rem;
+  }
+
+  .how-steps {
+    position: relative;
+    margin-top: .25rem;
+  }
+
+  .how-step {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    position: relative;
+  }
+
+  .how-step:not(:last-child)::after{
+    content: "";
+    position: absolute;
+    left: 18px;
+    top: 42px;
+    bottom: -6px;
+    width: 2px;
+    background: rgba(59,130,246,0.25);
+  }
+
+  .how-bullet{
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(59,130,246,0.18);
+    border: 1px solid rgba(59,130,246,0.35);
+    color: #93c5fd;
+    flex: 0 0 auto;
+  }
+
+  .how-title{
+    font-weight: 700;
+    font-size: 0.98rem;
+    margin-bottom: 2px;
+    color: rgba(255,255,255,0.92);
+  }
+
+  .how-desc{
+    margin: 0;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.68);
+  }
+
+  .testimonial-card {
+    background: rgba(11, 18, 32, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 1.25rem;
+    height: 100%;
+    transition: all 0.2s;
+  }
+
+  .testimonial-card:hover {
+    border-color: rgba(59, 130, 246, 0.3);
+  }
+
+  .stars i {
+    color: #fbbf24;
+    font-size: 0.85rem;
+  }
+
+  .faq-item {
+    background: rgba(11, 18, 32, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+  }
+
+  .faq-question {
+    padding: 1rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 500;
+  }
+
+  .faq-question:hover {
+    background: rgba(59, 130, 246, 0.1);
+    border-radius: 12px;
+  }
+
+  .faq-answer {
+    display: none;
+    padding: 0 1rem 1rem 1rem;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .faq-answer.show { display: block; }
+
+  .cta-card {
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 20px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  section, .stat-card { animation: fadeUp 0.5s ease-out forwards; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <section class="hero-wrap text-center">
+    <h1 class="display-4 fw-bold mb-3 text-white">Point to Point</h1>
+    <p class="lead hero-subtitle mb-4">
+      Gestión integral de pedidos, asignaciones, entregas y pagos con seguridad, auditoría y reportes en tiempo real.
+    </p>
+  </section>
+
+  <section class="text-center mb-5">
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="/accounts/login/" class="btn btn-login">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+      </a>
+      <a href="/accounts/register/" class="btn btn-register">
+        <i class="bi bi-person-plus me-2"></i>Crear cuenta
+      </a>
+    </div>
+    <div class="mt-3">
+      <span class="badge rounded-pill bg-dark border border-primary px-3 py-2">
+        <i class="bi bi-shield-lock me-1"></i> AES-256 · Auditoría · Reportes en tiempo real
+      </span>
+    </div>
+  </section>
+
+  <div class="row g-3 mb-5 justify-content-center">
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <div class="stat-number">5,000+</div>
+        <div class="small text-white-50">Entregas realizadas</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <div class="stat-number">98.7%</div>
+        <div class="small text-white-50">Entregas a tiempo</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <div class="stat-number">150+</div>
+        <div class="small text-white-50">Repartidores activos</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="glass-card p-4 h-100">
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <div class="feature-icon"><i class="bi bi-truck"></i></div>
+          <h5 class="m-0 fw-semibold">Operación</h5>
+        </div>
+        <p class="mb-0 text-muted">
+          Flujo completo: Pedido → Asignación → Entrega → Pago.
+          Triggers actualizan estados automáticamente y registran auditoría.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="glass-card p-4 h-100">
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+          <h5 class="m-0 fw-semibold">Seguridad</h5>
+        </div>
+        <p class="mb-0 text-muted">
+          Cifrado AES‑256, control por roles (Admin/Cliente/Repartidor) y trazabilidad de cambios.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="glass-card p-4 h-100">
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <div class="feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+          <h5 class="m-0 fw-semibold">Reportes</h5>
+        </div>
+        <p class="mb-0 text-muted">
+          PIVOT de entregas por mes, ranking de repartidores (RANK) y clasificación de clientes frecuentes.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-4 mb-5">
+    <div class="col-lg-7">
+      <div class="map-container">
+        <h5 class="mb-3"><i class="bi bi-geo-alt-fill text-primary me-2"></i>Cobertura nacional</h5>
+        <div id="coverage-map"></div>
+        <div class="small text-white-50 text-center mt-2">
+          <i class="bi bi-info-circle me-1"></i>CDMX · Guadalajara · Monterrey · Puebla · León
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="glass-card p-4 h-100">
+        <h5 class="mb-2"><i class="bi bi-diagram-3 text-primary me-2"></i>Cómo funciona</h5>
+        <p class="text-muted mb-3">
+          Flujo real de la plataforma (visible en roles, triggers, auditoría y reportes).
+        </p>
+
+        <div class="how-steps">
+          <div class="how-step">
+            <div class="how-bullet"><i class="bi bi-clipboard-check"></i></div>
+            <div>
+              <div class="how-title">1) Pedido registrado</div>
+              <p class="how-desc">Admin registra el pedido para un cliente (estado: <strong>Pendiente</strong>).</p>
+            </div>
+          </div>
+
+          <div class="how-step">
+            <div class="how-bullet"><i class="bi bi-person-check"></i></div>
+            <div>
+              <div class="how-title">2) Asignación</div>
+              <p class="how-desc">Se asigna repartidor y vehículo (validación de disponibilidad).</p>
+            </div>
+          </div>
+
+          <div class="how-step">
+            <div class="how-bullet"><i class="bi bi-truck"></i></div>
+            <div>
+              <div class="how-title">3) En ruta</div>
+              <p class="how-desc">Trigger actualiza el pedido a <strong>En ruta</strong> al crear la entrega.</p>
+            </div>
+          </div>
+
+          <div class="how-step">
+            <div class="how-bullet"><i class="bi bi-camera"></i></div>
+            <div>
+              <div class="how-title">4) Evidencia</div>
+              <p class="how-desc">Repartidor sube evidencia y queda registrada con cifrado (AES‑256).</p>
+            </div>
+          </div>
+
+          <div class="how-step">
+            <div class="how-bullet"><i class="bi bi-check2-circle"></i></div>
+            <div>
+              <div class="how-title">5) Entregado</div>
+              <p class="how-desc">Repartidor marca la entrega y trigger cambia pedido a <strong>Entregado</strong>.</p>
+            </div>
+          </div>
+
+          <div class="how-step">
+            <div class="how-bullet"><i class="bi bi-file-earmark-pdf"></i></div>
+            <div>
+              <div class="how-title">6) Pago + Factura</div>
+              <p class="how-desc">Admin registra pago (cifrado) y cliente descarga su factura en PDF.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-5">
+    <div class="glass-card p-4">
+      <h5 class="text-center mb-4"><i class="bi bi-chat-quote-fill text-primary me-2"></i>Lo que dicen nuestros clientes</h5>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="testimonial-card">
+            <div class="stars mb-2">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            </div>
+            <p class="small">"Plataforma confiable, tracking preciso y atención excelente. 100% recomendados."</p>
+            <strong class="small">María González</strong>
+            <div class="small text-white-50">E-commerce Manager</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="testimonial-card">
+            <div class="stars mb-2">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+            </div>
+            <p class="small">"Redujimos tiempos de entrega en un 40%. La mejor decisión logística que tomamos."</p>
+            <strong class="small">Carlos Rodríguez</strong>
+            <div class="small text-white-50">Logistics Director</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="testimonial-card">
+            <div class="stars mb-2">
+              <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
+            </div>
+            <p class="small">"El mejor servicio de mensajería que he contratado. Siempre puntuales y atentos."</p>
+            <strong class="small">Ana Martínez</strong>
+            <div class="small text-white-50">Dueña de negocio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-5">
+    <div class="glass-card p-4">
+      <h5 class="text-center mb-4"><i class="bi bi-question-circle-fill text-primary me-2"></i>Preguntas frecuentes</h5>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span><i class="bi bi-clock-history me-2 text-primary"></i>¿Cuánto tarda una entrega?</span>
+              <i class="bi bi-chevron-down"></i>
+            </div>
+            <div class="faq-answer">Entregas locales: 24-48 hrs. Nacionales: 3-5 días hábiles.</div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span><i class="bi bi-truck me-2 text-primary"></i>¿Cómo me registro como repartidor?</span>
+              <i class="bi bi-chevron-down"></i>
+            </div>
+            <div class="faq-answer">Contáctanos al 55 3671 9359. Te guiamos en el proceso de registro.</div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span><i class="bi bi-shield-lock me-2 text-primary"></i>¿Mis datos están seguros?</span>
+              <i class="bi bi-chevron-down"></i>
+            </div>
+            <div class="faq-answer">Sí, usamos cifrado AES-256 y control por roles (Admin/Cliente/Repartidor).</div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span><i class="bi bi-credit-card-2-front me-2 text-primary"></i>¿Qué métodos de pago aceptan?</span>
+              <i class="bi bi-chevron-down"></i>
+            </div>
+            <div class="faq-answer">Tarjetas, transferencias y efectivo contra entrega.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="mb-5">
+    <div class="cta-card glass-card p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+      <div>
+        <h5 class="mb-1 fw-semibold">
+          <i class="bi bi-person-badge me-2"></i>¿Quieres ser repartidor?
+        </h5>
+        <p class="mb-0 text-muted">
+          Únete al equipo. Contáctanos para iniciar tu proceso de registro.
+        </p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-outline-light" href="tel:+525536719359">
+          <i class="bi bi-telephone me-2"></i>55 3671 9359
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center pb-4">
+    <small class="text-white-50">
+      © {{ now|date:"Y" }} Point to Point · Plataforma de logística y entregas
+    </small>
+  </footer>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  window.addEventListener('load', function() {
+    if (typeof L !== 'undefined') {
+      var map = L.map('coverage-map').setView([23.6345, -102.5528], 5.5);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+
+      L.marker([19.4326, -99.1332]).bindPopup('<b>CDMX</b><br>2,500+ entregas').addTo(map);
+      L.marker([20.6597, -103.3496]).bindPopup('<b>Guadalajara</b><br>1,800+ entregas').addTo(map);
+      L.marker([25.6866, -100.3161]).bindPopup('<b>Monterrey</b><br>1,500+ entregas').addTo(map);
+      L.marker([19.0413, -98.2062]).bindPopup('<b>Puebla</b><br>900+ entregas').addTo(map);
+      L.marker([21.1219, -101.6821]).bindPopup('<b>León</b><br>700+ entregas').addTo(map);
+    } else {
+      console.log("Leaflet no cargó");
+    }
+  });
+
+  function toggleFaq(el) {
+    var answer = el.parentElement.querySelector('.faq-answer');
+    var icon = el.querySelector('i.bi-chevron-down, i.bi-chevron-up');
+
+    answer.classList.toggle('show');
+    if (icon) {
+      icon.classList.toggle('bi-chevron-down');
+      icon.classList.toggle('bi-chevron-up');
+    }
+  }
+</script>
+{% endblock %}

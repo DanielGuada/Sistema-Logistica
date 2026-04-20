@@ -1,0 +1,508 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Point to Point | Panel Repartidor{% endblock %}
+
+{% block body_class %}bg-cover-page{% endblock %}
+
+{% block extra_css %}
+<style>
+  
+  body.bg-cover-page {
+    background-image: url("{% static 'img/repartidor_dashboard.png' %}");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  body.bg-cover-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.25) 100%);
+    backdrop-filter: blur(2px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body.bg-cover-page nav.navbar,
+  body.bg-cover-page .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .glass-dashboard {
+    background: rgba(11, 18, 32, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    transition: all 0.3s ease;
+  }
+  
+  .glass-dashboard:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+  }
+
+  .kpi-card {
+    padding: 1.25rem;
+    text-align: center;
+    animation: fadeUp 0.4s ease-out;
+  }
+  
+  .kpi-card .kpi-icon {
+    width: 55px;
+    height: 55px;
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+  
+  .kpi-card .kpi-icon i {
+    font-size: 1.8rem;
+    color: #60a5fa;
+  }
+  
+  .kpi-card .kpi-title {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+  }
+  
+  .kpi-card .kpi-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.2;
+  }
+  
+  .kpi-card .kpi-subtitle {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.7rem;
+    margin-top: 0.5rem;
+  }
+
+  .table-card {
+    overflow: hidden;
+    animation: fadeUp 0.5s ease-out;
+  }
+  
+  .table-card .card-header {
+    background: rgba(11, 18, 32, 0.5);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1rem 1.25rem;
+  }
+  
+  .table-card .card-header h5 {
+    font-weight: 600;
+    color: white;
+  }
+  
+  .table-card .card-header h5 i {
+    color: #60a5fa;
+    margin-right: 0.5rem;
+  }
+  
+  .entregas-table {
+    width: 100%;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  
+  .entregas-table thead th {
+    background: rgba(11, 18, 32, 0.4);
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  .entregas-table tbody td {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    vertical-align: middle;
+  }
+  
+  .entregas-table tbody tr {
+    transition: all 0.2s ease;
+  }
+  
+  .entregas-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.05);
+  }
+  
+  .entregas-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 50px;
+  }
+  
+  .badge-entregado {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  
+  .badge-en-ruta {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+  
+  .badge-pendiente {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+
+  .page-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.5rem;
+  }
+  
+  .page-subtitle {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .alert-glass {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 16px;
+    color: #fbbf24;
+    padding: 1rem 1.25rem;
+  }
+  
+  .alert-glass i {
+    margin-right: 0.5rem;
+  }
+
+  .btn-success-glass {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    border-radius: 40px;
+    padding: 0.4rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: #34d399;
+  }
+  
+  .btn-success-glass:hover {
+    background: rgba(16, 185, 129, 0.25);
+    border-color: rgba(16, 185, 129, 0.6);
+    transform: translateY(-1px);
+    color: white;
+  }
+  
+  .file-input-glass {
+    background: rgba(11, 18, 32, 0.6);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 10px;
+    padding: 0.35rem 0.5rem;
+    color: white;
+    font-size: 0.7rem;
+    width: 100%;
+  }
+  
+  .file-input-glass::-webkit-file-upload-button {
+    background: rgba(59, 130, 246, 0.2);
+    border: none;
+    border-radius: 8px;
+    padding: 0.25rem 0.75rem;
+    color: white;
+    cursor: pointer;
+  }
+  
+  .link-view {
+    color: #60a5fa;
+    text-decoration: none;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: all 0.2s;
+  }
+  
+  .link-view:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+  }
+
+  .empty-row td {
+    padding: 3rem !important;
+    text-align: center;
+  }
+  
+  .empty-icon {
+    font-size: 3rem;
+    color: rgba(255, 255, 255, 0.2);
+    margin-bottom: 1rem;
+  }
+  
+  .empty-text {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.9rem;
+  }
+
+  .entrega-id, .pedido-id {
+    font-weight: 600;
+    color: white;
+    font-family: monospace;
+    font-size: 0.85rem;
+  }
+
+  .fecha-text {
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  
+  .fecha-text i {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.7rem;
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .page-title {
+      font-size: 1.5rem;
+    }
+    
+    .kpi-card .kpi-value {
+      font-size: 1.8rem;
+    }
+    
+    .entregas-table thead th {
+      font-size: 0.65rem;
+      padding: 0.75rem 0.5rem;
+    }
+    
+    .entregas-table tbody td {
+      padding: 0.75rem 0.5rem;
+      font-size: 0.75rem;
+    }
+    
+    .btn-success-glass {
+      padding: 0.3rem 0.7rem;
+      font-size: 0.7rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  
+  <div class="page-title">Panel del Repartidor</div>
+  <div class="page-subtitle">
+    <i class="bi bi-truck me-1"></i>Gestiona tus entregas y mantén actualizado tu estado
+  </div>
+
+  {% if sin_vinculo %}
+    <div class="glass-dashboard p-4 text-center">
+      <i class="bi bi-link-slash fs-1 text-white-50 mb-3 d-block"></i>
+      <h5 class="text-white mb-2">Cuenta pendiente de vinculación</h5>
+      <p class="text-white-50 mb-3">
+        Tu usuario aún no está vinculado a un repartidor. Por favor, contacta al administrador para completar tu registro.
+      </p>
+      <div class="alert-glass d-inline-block">
+        <i class="bi bi-info-circle-fill"></i>
+        Solicita vinculación en <strong>/admin → Perfiles</strong> (campo <em>repartidor</em>)
+      </div>
+    </div>
+
+  {% else %}
+    
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="glass-dashboard kpi-card">
+          <div class="kpi-icon">
+            <i class="bi bi-calendar-check"></i>
+          </div>
+          <div class="kpi-title">ASIGNADAS HOY</div>
+          <div class="kpi-value">{{ k_asignadas_hoy }}</div>
+          <div class="kpi-subtitle">Entregas programadas para hoy</div>
+        </div>
+      </div>
+      
+      <div class="col-md-4">
+        <div class="glass-dashboard kpi-card">
+          <div class="kpi-icon">
+            <i class="bi bi-truck"></i>
+          </div>
+          <div class="kpi-title">EN TRÁNSITO</div>
+          <div class="kpi-value">{{ k_en_transito }}</div>
+          <div class="kpi-subtitle">Entregas actualmente en ruta</div>
+        </div>
+      </div>
+      
+      <div class="col-md-4">
+        <div class="glass-dashboard kpi-card">
+          <div class="kpi-icon">
+            <i class="bi bi-check2-circle"></i>
+          </div>
+          <div class="kpi-title">ENTREGADAS (MES)</div>
+          <div class="kpi-value">{{ k_entregadas_mes }}</div>
+          <div class="kpi-subtitle">Total de entregas este mes</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-dashboard table-card">
+      <div class="card-header">
+        <h5 class="m-0">
+          <i class="bi bi-list-task"></i>
+          Mis entregas pendientes
+          <span class="ms-2 small text-white-50 fw-normal">
+            ({{ pendientes|length }} pendientes)
+          </span>
+        </h5>
+      </div>
+
+      <div class="table-responsive">
+        <table class="entregas-table">
+          <thead>
+            <tr>
+              <th>Entrega</th>
+              <th>Pedido</th>
+              <th>Estado</th>
+              <th>Salida</th>
+              <th>Entrega</th>
+              <th class="text-center">Acción</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for e in pendientes %}
+              {# e = (entrega_id, pedido_id, estado, fecha_salida, fecha_entrega) #}
+              <tr>
+                <td>
+                  <span class="entrega-id">#{{ e.0 }}</span>
+                </td>
+                <td>
+                  <span class="pedido-id">#{{ e.1 }}</span>
+                </td>
+
+                <td>
+                  {% with estado=e.2|default:"—" %}
+                    {% if estado == 'Entregado' %}
+                      <span class="badge-status badge-entregado">
+                        <i class="bi bi-check-circle"></i>{{ estado }}
+                      </span>
+                    {% elif estado == 'En ruta' or estado == 'En tránsito' %}
+                      <span class="badge-status badge-en-ruta">
+                        <i class="bi bi-truck"></i>{{ estado }}
+                      </span>
+                    {% else %}
+                      <span class="badge-status badge-pendiente">
+                        <i class="bi bi-hourglass-split"></i>{{ estado }}
+                      </span>
+                    {% endif %}
+                  {% endwith %}
+                </td>
+
+                <td class="fecha-text">
+                  <i class="bi bi-calendar3"></i>
+                  {{ e.3|default:"—" }}
+                </td>
+                <td class="fecha-text">
+                  <i class="bi bi-calendar-check"></i>
+                  {{ e.4|default:"—" }}
+                </td>
+
+                <td class="text-center">
+                  {% if e.2 != 'Entregado' %}
+                    <form method="post"
+                          action="{% url 'entregas_completar' e.0 %}"
+                          enctype="multipart/form-data"
+                          class="d-flex flex-column gap-2 align-items-center">
+
+                      {% csrf_token %}
+
+                      <input type="file"
+                             name="evidencia"
+                             accept="image/*"
+                             class="file-input-glass"
+                             required>
+
+                      <button type="submit"
+                              class="btn-success-glass"
+                              onclick="return confirm('¿Marcar la entrega #{{ e.0 }} como Entregada y adjuntar evidencia?')">
+                        <i class="bi bi-bag-check me-1"></i> Marcar como entregada
+                      </button>
+                    </form>
+                  {% else %}
+                    <span class="text-white-50 small">—</span>
+                  {% endif %}
+                 </td>
+               </tr>
+
+            {% empty %}
+              <tr class="empty-row">
+                <td colspan="6">
+                  <div class="empty-icon">
+                    <i class="bi bi-check-circle"></i>
+                  </div>
+                  <div class="empty-text">
+                    No tienes entregas pendientes
+                  </div>
+                  <div class="empty-text small mt-1">
+                    ¡Excelente trabajo! Todas tus entregas están al día
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <a href="/entregas/mis/" class="link-view">
+        <i class="bi bi-arrow-right-circle"></i>
+        Ver lista completa de entregas
+      </a>
+    </div>
+
+  {% endif %}
+  
+</div>
+{% endblock %}

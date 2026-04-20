@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Registrar pago{% endblock %}
+{% block content %}
+<h2 class="mb-3">Registrar pago</h2>
+<form method="post" class="row g-3">
+  {% csrf_token %}
+  <div class="col-md-4">
+    <label class="form-label">Pedido (Entregado)</label>
+    <select name="pedido_id" class="form-select" required>
+      {% for p in pedidos %}
+        <option value="{{ p.0 }}">{{ p.0 }}</option>
+      {% empty %}
+        <option disabled>No hay pedidos entregados</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Método</label>
+    <select name="metodo_pago" class="form-select" required>
+      <option>Tarjeta</option><option>Transferencia</option><option>Efectivo</option>
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Monto</label>
+    <input type="number" step="0.01" name="monto" class="form-control" required />
+  </div>
+  <div class="col-12">
+    <label class="form-label">Referencia</label>
+    <input type="text" name="referencia" class="form-control" placeholder="REF-123" required />
+  </div>
+  <div class="col-12">
+    <button class="btn btn-primary">Guardar</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Point to Point | Ranking de Repartidores{% endblock %}
+
+{% block body_class %}admin-cover-page{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+  
+  body.admin-cover-page {
+    background-image: url("{% static 'img/admin_dashboard.png' %}");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  
+  body.admin-cover-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.25) 100%);
+    backdrop-filter: blur(2px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  body.admin-cover-page nav.navbar,
+  body.admin-cover-page .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .glass-report {
+    background: rgba(11, 18, 32, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease-out;
+  }
+  
+  .glass-report:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+  }
+  
+  .glass-report .card-header {
+    background: rgba(11, 18, 32, 0.5);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1.25rem 1.5rem;
+  }
+  
+  .glass-report .card-body {
+    padding: 1.5rem;
+  }
+
+  .page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0;
+  }
+  
+  .page-subtitle {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.8rem;
+  }
+  
+  .btn-back {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 40px;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .btn-back:hover {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: rgba(59, 130, 246, 0.4);
+    transform: translateY(-1px);
+    color: white;
+  }
+  
+  .chart-container {
+    background: rgba(11, 18, 32, 0.5);
+    border-radius: 20px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  canvas {
+    max-height: 400px;
+    width: 100%;
+  }
+  
+  .table-wrapper {
+    background: rgba(11, 18, 32, 0.72);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  
+  .ranking-table {
+    width: 100%;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  
+  .ranking-table thead th {
+    background: rgba(11, 18, 32, 0.5);
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+    text-align: center;
+  }
+  
+  .ranking-table tbody td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    vertical-align: middle;
+    text-align: center;
+  }
+  
+  .ranking-table tbody tr {
+    transition: all 0.2s ease;
+  }
+  
+  .ranking-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.05);
+  }
+  
+  .ranking-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  
+  .badge-posicion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 40px;
+    padding: 0.25rem 0.75rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+  
+  .repartidor-nombre {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  
+  .repartidor-nombre i {
+    color: #60a5fa;
+  }
+  
+  .total-entregas {
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  
+  .total-entregas .badge-count {
+    background: rgba(59, 130, 246, 0.2);
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+  }
+  
+  .empty-row td {
+    padding: 3rem !important;
+    text-align: center;
+  }
+  
+  .empty-icon {
+    font-size: 3rem;
+    color: rgba(255, 255, 255, 0.2);
+    margin-bottom: 1rem;
+  }
+  
+  .empty-text {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.9rem;
+  }
+  
+  .info-box {
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  
+  .info-box i {
+    font-size: 1.25rem;
+    color: #60a5fa;
+  }
+  
+  .info-box-text {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+  }
+  
+  .info-box-text strong {
+    color: #60a5fa;
+  }
+  
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .ranking-table thead th {
+      font-size: 0.65rem;
+      padding: 0.5rem;
+    }
+    
+    .ranking-table tbody td {
+      padding: 0.5rem;
+      font-size: 0.75rem;
+    }
+    
+    .badge-posicion {
+      padding: 0.2rem 0.5rem;
+      font-size: 0.7rem;
+    }
+    
+    .info-box {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      
+      <div class="glass-report">
+        <div class="card-header">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h1 class="page-title">
+                <i class="bi bi-trophy-fill me-2"></i>Ranking de Repartidores
+              </h1>
+              <div class="page-subtitle mt-1">
+                <i class="bi bi-bar-chart-steps me-1"></i>Clasificación RANK - Mejores repartidores por número de entregas
+              </div>
+            </div>
+            <a href="/dashboard/admin/" class="btn-back">
+              <i class="bi bi-arrow-left"></i> Volver al panel
+            </a>
+          </div>
+        </div>
+        
+        <div class="card-body">
+          
+          <div class="info-box">
+            <i class="bi bi-graph-up"></i>
+            <div class="info-box-text">
+              <strong>Ranking RANK</strong> — Clasificación de repartidores según el total de entregas 
+              completadas, utilizando la función <strong>RANK()</strong> de SQL Server
+            </div>
+          </div>
+          
+          {% if ranking %}
+          <div class="chart-container">
+            <canvas id="rankingChart" style="max-height: 350px;"></canvas>
+          </div>
+          {% endif %}
+          
+          <div class="table-wrapper">
+            <div class="table-responsive">
+              <table class="ranking-table">
+                <thead>
+                  <tr>
+                    <th><i class="bi bi-trophy me-1"></i>Posición</th>
+                    <th><i class="bi bi-person-badge me-1"></i>Repartidor</th>
+                    <th><i class="bi bi-check2-circle me-1"></i>Total Entregas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in ranking %}
+                  <tr>
+                    <td>
+                      <span class="badge-posicion">
+                        <i class="bi bi-hash"></i> {{ r.3|default:0 }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="repartidor-nombre">
+                        <i class="bi bi-person-circle"></i>
+                        {{ r.1 }}
+                      </div>
+                    </td>
+                    <td class="total-entregas">
+                      <span class="badge-count">{{ r.2 }}</span>
+                    </td>
+                  </tr>
+                  {% empty %}
+                    <tr class="empty-row">
+                      <td colspan="3">
+                        <div class="empty-icon">
+                          <i class="bi bi-truck"></i>
+                        </div>
+                        <div class="empty-text">
+                          No hay datos de repartidores disponibles
+                        </div>
+                        <div class="empty-text small mt-1">
+                          Los repartidores aparecerán aquí cuando tengan entregas asignadas
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+{% if ranking %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const repartidores = [
+      {% for r in ranking %}
+        { nombre: "{{ r.1|escapejs }}", entregas: {{ r.2 }} },
+      {% endfor %}
+    ];
+    
+    const topRepartidores = repartidores.slice(0, 10);
+    
+    const nombres = topRepartidores.map(r => {
+      let nombre = r.nombre;
+      if (nombre.length > 20) {
+        nombre = nombre.substring(0, 18) + '...';
+      }
+      return nombre;
+    });
+    const entregas = topRepartidores.map(r => r.entregas);
+    
+    const colorUniforme = 'rgba(59, 130, 246, 0.7)';
+    const colores = entregas.map(() => colorUniforme);
+    
+    const ctx = document.getElementById('rankingChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: nombres,
+        datasets: [{
+          label: 'Entregas completadas',
+          data: entregas,
+          backgroundColor: colores,
+          borderColor: 'rgba(59, 130, 246, 0.9)',
+          borderWidth: 1,
+          borderRadius: 8,
+          barPercentage: 0.7
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        indexAxis: 'y',
+        plugins: {
+          legend: {
+            labels: {
+              color: 'rgba(255, 255, 255, 0.8)',
+              font: { size: 12 }
+            },
+            position: 'top'
+          },
+          tooltip: {
+            backgroundColor: 'rgba(11, 18, 32, 0.95)',
+            titleColor: '#fff',
+            bodyColor: 'rgba(255, 255, 255, 0.8)',
+            borderColor: '#3b82f6',
+            borderWidth: 1,
+            callbacks: {
+              label: function(context) {
+                return `Entregas: ${context.raw}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            grid: {
+              color: 'rgba(255, 255, 255, 0.1)'
+            },
+            ticks: {
+              color: 'rgba(255, 255, 255, 0.7)',
+              stepSize: 1
+            },
+            title: {
+              display: true,
+              text: 'Cantidad de entregas',
+              color: 'rgba(255, 255, 255, 0.6)'
+            }
+          },
+          y: {
+            grid: {
+              display: false
+            },
+            ticks: {
+              color: 'rgba(255, 255, 255, 0.7)',
+              font: { size: 11 }
+            },
+            title: {
+              display: true,
+              text: 'Repartidores',
+              color: 'rgba(255, 255, 255, 0.6)'
+            }
+          }
+        }
+      }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

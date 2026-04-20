@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Point to Point | Registrar Pago{% endblock %}
+
+{% block body_class %}admin-cover-page{% endblock %}
+
+{% block extra_css %}
+<style>
+  
+  body.admin-cover-page {
+    background-image: url("{% static 'img/admin_dashboard.png' %}");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  
+  body.admin-cover-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.25) 100%);
+    backdrop-filter: blur(2px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  body.admin-cover-page nav.navbar,
+  body.admin-cover-page .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .glass-form {
+    background: rgba(11, 18, 32, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease-out;
+  }
+  
+  .glass-form:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+  }
+  
+  .glass-form .card-header {
+    background: rgba(11, 18, 32, 0.5);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1.25rem 1.5rem;
+  }
+  
+  .glass-form .card-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0;
+  }
+  
+  .glass-form .card-header p {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.85rem;
+    margin: 0.25rem 0 0 0;
+  }
+  
+  .glass-form .card-body {
+    padding: 1.5rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+  
+  .form-label-glass {
+    display: block;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .form-label-glass i {
+    color: #60a5fa;
+    margin-right: 0.35rem;
+    width: 1.2rem;
+  }
+  
+  .form-label-glass .required {
+    color: #f87171;
+    margin-left: 0.25rem;
+  }
+  
+  .form-control-glass {
+    width: 100%;
+    background: rgba(11, 18, 32, 0.6);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    color: white;
+    transition: all 0.2s;
+  }
+  
+  .form-control-glass:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    background: rgba(11, 18, 32, 0.8);
+  }
+  
+  .form-control-glass::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+  
+  select.form-control-glass {
+    cursor: pointer;
+  }
+  
+  select.form-control-glass option {
+    background: #0f172a;
+    color: white;
+  }
+  
+  .help-text {
+    display: block;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.7rem;
+    margin-top: 0.35rem;
+  }
+  
+  .help-text i {
+    margin-right: 0.25rem;
+  }
+  
+  .help-text strong {
+    color: #60a5fa;
+    font-weight: 500;
+  }
+  
+  .field-error {
+    background: rgba(220, 38, 38, 0.15);
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    margin-top: 0.5rem;
+    color: #fca5a5;
+    font-size: 0.75rem;
+  }
+  
+  .field-error i {
+    margin-right: 0.35rem;
+  }
+  
+  .btn-primary-glass {
+    background: rgba(59, 130, 246, 0.2);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    border-radius: 40px;
+    padding: 0.6rem 1.5rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: #60a5fa;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .btn-primary-glass:hover {
+    background: rgba(59, 130, 246, 0.3);
+    border-color: rgba(59, 130, 246, 0.6);
+    transform: translateY(-1px);
+    color: white;
+  }
+  
+  .btn-outline-glass {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 40px;
+    padding: 0.6rem 1.5rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .btn-outline-glass:hover {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: rgba(59, 130, 246, 0.4);
+    transform: translateY(-1px);
+    color: white;
+  }
+  
+  .btn-secondary-glass {
+    background: rgba(100, 116, 139, 0.15);
+    border: 1px solid rgba(100, 116, 139, 0.3);
+    border-radius: 40px;
+    padding: 0.6rem 1.5rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: #94a3b8;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .btn-secondary-glass:hover {
+    background: rgba(100, 116, 139, 0.25);
+    border-color: rgba(100, 116, 139, 0.5);
+    transform: translateY(-1px);
+    color: white;
+  }
+  
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  
+  .form-grid .full-width {
+    grid-column: span 3;
+  }
+  
+  .info-box {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  
+  .info-box i {
+    font-size: 1.25rem;
+    color: #34d399;
+  }
+  
+  .info-box-text {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+  }
+  
+  .info-box-text strong {
+    color: #34d399;
+  }
+  
+  .security-note {
+    background: rgba(59, 130, 246, 0.05);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  
+  .security-note i {
+    font-size: 1rem;
+    color: #60a5fa;
+  }
+  
+  .security-note span {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.7rem;
+  }
+  
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    
+    .form-grid .full-width {
+      grid-column: span 1;
+    }
+    
+    .glass-form .card-header h2 {
+      font-size: 1.25rem;
+    }
+    
+    .glass-form .card-body {
+      padding: 1rem;
+    }
+    
+    .security-note {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      
+      <div class="glass-form">
+        <div class="card-header">
+          <h2>
+            <i class="bi bi-credit-card"></i> Registrar Pago
+          </h2>
+          <p>Registre el pago de un pedido ya entregado</p>
+        </div>
+        
+        <div class="card-body">
+          
+          <div class="info-box">
+            <i class="bi bi-info-circle-fill"></i>
+            <div class="info-box-text">
+              <strong>Importante:</strong> Solo aparecen pedidos con estado <strong>Entregado</strong>. 
+              La referencia se almacenará cifrada con AES-256.
+            </div>
+          </div>
+          
+          <form method="POST" novalidate>
+            {% csrf_token %}
+            
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label-glass">
+                  <i class="bi bi-basket2"></i>
+                  Pedido (Entregado)
+                  <span class="required">*</span>
+                </label>
+                <select name="pedido_id" class="form-control-glass" required>
+                  {% for p in pedidos %}
+                    <option value="{{ p.0 }}">#{{ p.0 }}</option>
+                  {% empty %}
+                    <option disabled selected>No hay pedidos entregados</option>
+                  {% endfor %}
+                </select>
+                <div class="help-text">
+                  <i class="bi bi-check-circle"></i> Solo pedidos con estado <strong>Entregado</strong>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label-glass">
+                  <i class="bi bi-wallet2"></i>
+                  Método de pago
+                  <span class="required">*</span>
+                </label>
+                <select name="metodo_pago" class="form-control-glass" required>
+                  <option value="Tarjeta">💳 Tarjeta</option>
+                  <option value="Transferencia">🏦 Transferencia</option>
+                  <option value="Efectivo">💵 Efectivo</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label-glass">
+                  <i class="bi bi-calculator"></i>
+                  Monto
+                  <span class="required">*</span>
+                </label>
+                <input type="number" step="0.01" min="0" name="monto" class="form-control-glass" placeholder="0.00" required>
+              </div>
+              
+              <div class="form-group full-width">
+                <label class="form-label-glass">
+                  <i class="bi bi-upc-scan"></i>
+                  Referencia
+                  <span class="required">*</span>
+                </label>
+                <input type="text" name="referencia" class="form-control-glass" placeholder="Ej: REF-123, PAY-456, TRANSFER-789" required>
+                <div class="help-text">
+                  <i class="bi bi-shield-lock"></i> La referencia se guarda <strong>cifrada (EncryptByKey)</strong> en la base de datos
+                </div>
+              </div>
+            </div>
+            
+            <div class="security-note">
+              <i class="bi bi-shield-check"></i>
+              <span>🔐 Seguridad AES-256: Los datos sensibles se cifran automáticamente al guardarse en la base de datos.</span>
+            </div>
+            
+            <div class="d-flex flex-wrap gap-3 mt-4">
+              <button type="submit" class="btn-primary-glass">
+                <i class="bi bi-save"></i> Guardar pago
+              </button>
+              <a href="/dashboard/admin/" class="btn-outline-glass">
+                <i class="bi bi-arrow-left"></i> Volver al panel
+              </a>
+              <a href="/pagos/" class="btn-secondary-glass">
+                <i class="bi bi-receipt"></i> Ver pagos
+              </a>
+            </div>
+            
+          </form>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const selects = document.querySelectorAll('select');
+    selects.forEach(select => {
+      select.classList.add('form-control-glass');
+    });
+  });
+</script>
+{% endblock %}

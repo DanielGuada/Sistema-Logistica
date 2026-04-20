@@ -1,0 +1,425 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Point to Point | Reporte Clientes Frecuentes{% endblock %}
+{% block body_class %}admin-cover-page{% endblock %}
+
+{% block extra_css %}
+<style>
+
+  body.admin-cover-page {
+    background-image: url("{% static 'img/admin_dashboard.png' %}");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  body.admin-cover-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.25) 100%);
+    backdrop-filter: blur(2px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body.admin-cover-page nav.navbar,
+  body.admin-cover-page .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .glass-report {
+    background: rgba(11, 18, 32, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease-out;
+  }
+
+  .glass-report:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+  }
+
+  .glass-report .card-header {
+    background: rgba(11, 18, 32, 0.5);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1.25rem 1.5rem;
+  }
+
+  .glass-report .card-body {
+    padding: 1.5rem;
+  }
+
+  .page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0;
+  }
+
+  .page-subtitle {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.8rem;
+  }
+
+  .btn-back {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 40px;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-back:hover {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: rgba(59, 130, 246, 0.4);
+    transform: translateY(-1px);
+    color: white;
+  }
+
+  .info-box {
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .info-box i {
+    font-size: 1.25rem;
+    color: #60a5fa;
+  }
+
+  .info-box-text {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+  }
+
+  .info-box-text strong {
+    color: #60a5fa;
+  }
+
+  .chart-card {
+    background: rgba(11, 18, 32, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 1rem 1rem 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .chart-title {
+    color: rgba(255,255,255,0.85);
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+  }
+
+  .chart-title i { color:#60a5fa; }
+
+  .table-wrapper {
+    background: rgba(11, 18, 32, 0.72);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .clientes-table {
+    width: 100%;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .clientes-table thead th {
+    background: rgba(11, 18, 32, 0.5);
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+  }
+
+  .clientes-table tbody td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    vertical-align: middle;
+  }
+
+  .clientes-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.05);
+  }
+
+  .clientes-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .badge-categoria {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 50px;
+    white-space: nowrap;
+  }
+
+  .categoria-vip {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.30);
+  }
+
+  .categoria-frecuente {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.30);
+  }
+
+  .categoria-ocasional {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.30);
+  }
+
+  .categoria-sin {
+    background: rgba(100, 116, 139, 0.15);
+    color: #94a3b8;
+    border: 1px solid rgba(100, 116, 139, 0.30);
+  }
+
+  .id-mono { font-family: monospace; font-weight: 600; }
+  .cliente-nombre {
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .cliente-nombre i { color: #60a5fa; }
+
+  .total-pedidos {
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .total-pedidos .badge-count {
+    background: rgba(59, 130, 246, 0.2);
+    padding: 0.2rem 0.5rem;
+    border-radius: 20px;
+  }
+
+  .empty-row td { padding: 3rem !important; text-align: center; }
+  .empty-icon { font-size: 3rem; color: rgba(255, 255, 255, 0.2); margin-bottom: 1rem; }
+  .empty-text { color: rgba(255, 255, 255, 0.5); font-size: 0.9rem; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .clientes-table thead th { font-size: 0.65rem; padding: 0.5rem; }
+    .clientes-table tbody td { padding: 0.5rem; font-size: 0.75rem; }
+    .badge-categoria { padding: 0.25rem 0.6rem; font-size: 0.65rem; }
+    .info-box { flex-direction: column; text-align: center; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+
+      <div class="glass-report">
+        <div class="card-header">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h1 class="page-title">
+                <i class="bi bi-star-fill me-2"></i>Clientes Frecuentes
+              </h1>
+              <div class="page-subtitle mt-1">
+                Clasificación basada en número de pedidos (CASE)
+              </div>
+            </div>
+            <a href="/dashboard/admin/" class="btn-back">
+              <i class="bi bi-arrow-left"></i> Volver al panel
+            </a>
+          </div>
+        </div>
+
+        <div class="card-body">
+
+          <div class="info-box">
+            <i class="bi bi-graph-up"></i>
+            <div class="info-box-text">
+              <strong>Análisis de clientes frecuentes</strong> — Clasificación automática mediante sentencia
+              <strong>CASE</strong> (VIP / Frecuente / Ocasional / Sin pedidos)
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-title">
+              <i class="bi bi-bar-chart-line"></i> Pedidos por categoría
+              <span class="text-white-50" style="font-size:.8rem;">(suma del total de pedidos)</span>
+            </div>
+            <canvas id="chartCategorias" height="110"></canvas>
+          </div>
+
+          <div class="table-wrapper">
+            <div class="table-responsive">
+              <table class="clientes-table" id="tablaClientes">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Total Pedidos</th>
+                    <th>Categoría</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in clientes %}
+                  <tr data-categoria="{{ c.3|default:'Sin pedidos' }}" data-pedidos="{{ c.2|default:0 }}">
+                    <td class="id-mono">#{{ c.0 }}</td>
+                    <td>
+                      <div class="cliente-nombre">
+                        <i class="bi bi-person-circle"></i>
+                        {{ c.1 }}
+                      </div>
+                    </td>
+                    <td class="total-pedidos">
+                      <span class="badge-count">{{ c.2 }}</span>
+                    </td>
+                    <td>
+                      {% with categoria=c.3|default:"Sin pedidos" %}
+                        {% if categoria == 'VIP' %}
+                          <span class="badge-categoria categoria-vip">
+                            <i class="bi bi-star-fill"></i> {{ categoria }}
+                          </span>
+                        {% elif categoria == 'Frecuente' %}
+                          <span class="badge-categoria categoria-frecuente">
+                            <i class="bi bi-award"></i> {{ categoria }}
+                          </span>
+                        {% elif categoria == 'Ocasional' %}
+                          <span class="badge-categoria categoria-ocasional">
+                            <i class="bi bi-person"></i> {{ categoria }}
+                          </span>
+                        {% else %}
+                          <span class="badge-categoria categoria-sin">
+                            <i class="bi bi-dash-circle"></i> {{ categoria }}
+                          </span>
+                        {% endif %}
+                      {% endwith %}
+                    </td>
+                  </tr>
+                  {% empty %}
+                    <tr class="empty-row">
+                      <td colspan="4">
+                        <div class="empty-icon">
+                          <i class="bi bi-people"></i>
+                        </div>
+                        <div class="empty-text">No hay datos de clientes disponibles</div>
+                        <div class="empty-text small mt-1">Los clientes aparecerán aquí cuando realicen pedidos</div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var table = document.getElementById('tablaClientes');
+    if (!table) return;
+
+    var sums = {};
+    var rows = table.querySelectorAll('tbody tr[data-categoria]');
+
+    rows.forEach(function (r) {
+      var cat = (r.getAttribute('data-categoria') || 'Sin pedidos').trim();
+      var pedidos = parseInt(r.getAttribute('data-pedidos') || '0', 10) || 0;
+      sums[cat] = (sums[cat] || 0) + pedidos;
+    });
+
+    var order = ['VIP', 'Frecuente', 'Ocasional', 'Sin pedidos'];
+    var labels = [];
+
+    order.forEach(function (k) {
+      if (sums[k] !== undefined) labels.push(k);
+    });
+
+    Object.keys(sums).forEach(function (k) {
+      if (order.indexOf(k) === -1) labels.push(k);
+    });
+
+    var data = labels.map(function (l) { return sums[l]; });
+
+    var canvas = document.getElementById('chartCategorias');
+    if (!canvas) return;
+
+    new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Pedidos por categoría',
+          data: data,
+          borderWidth: 1,
+          backgroundColor: 'rgba(96,165,250,0.35)',
+          borderColor: 'rgba(96,165,250,0.85)'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            ticks: { color: 'rgba(255,255,255,0.75)' },
+            grid: { color: 'rgba(255,255,255,0.06)' }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: 'rgba(255,255,255,0.75)', precision: 0 },
+            grid: { color: 'rgba(255,255,255,0.06)' }
+          }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

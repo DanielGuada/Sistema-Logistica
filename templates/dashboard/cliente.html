@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Point to Point | Panel Cliente{% endblock %}
+
+{% block body_class %}bg-cover-page{% endblock %}
+
+{% block extra_css %}
+<style>
+  
+  body.bg-cover-page {
+    background-image: url("{% static 'img/dashboard_cliente.png' %}");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  body.bg-cover-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.25) 100%);
+    backdrop-filter: blur(2px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body.bg-cover-page nav.navbar,
+  body.bg-cover-page .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .glass-dashboard {
+    background: rgba(11, 18, 32, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    transition: all 0.3s ease;
+  }
+  
+  .glass-dashboard:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+  }
+
+  .kpi-card {
+    padding: 1.25rem;
+    text-align: center;
+    animation: fadeUp 0.4s ease-out;
+  }
+  
+  .kpi-card .kpi-icon {
+    width: 55px;
+    height: 55px;
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+  
+  .kpi-card .kpi-icon i {
+    font-size: 1.8rem;
+    color: #60a5fa;
+  }
+  
+  .kpi-card .kpi-title {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+  }
+  
+  .kpi-card .kpi-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.2;
+  }
+  
+  .kpi-card .kpi-subtitle {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.7rem;
+    margin-top: 0.5rem;
+  }
+
+  .table-card {
+    overflow: hidden;
+    animation: fadeUp 0.5s ease-out;
+  }
+  
+  .table-card .card-header {
+    background: rgba(11, 18, 32, 0.5);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1rem 1.25rem;
+  }
+  
+  .table-card .card-header h5 {
+    font-weight: 600;
+    color: white;
+  }
+  
+  .table-card .card-header h5 i {
+    color: #60a5fa;
+    margin-right: 0.5rem;
+  }
+  
+  .dashboard-table {
+    width: 100%;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  
+  .dashboard-table thead th {
+    background: rgba(11, 18, 32, 0.4);
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  .dashboard-table tbody td {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    vertical-align: middle;
+  }
+  
+  .dashboard-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.05);
+  }
+  
+  .badge-status {
+    display: inline-block;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 50px;
+    text-align: center;
+  }
+  
+  .badge-entregado {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  
+  .badge-en-ruta {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+  
+  .badge-pendiente {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+  
+  .badge-default {
+    background: rgba(100, 116, 139, 0.2);
+    color: #94a3b8;
+    border: 1px solid rgba(100, 116, 139, 0.3);
+  }
+  
+  .alert-glass {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 16px;
+    color: #fbbf24;
+    padding: 1rem 1.25rem;
+  }
+  
+  .alert-glass i {
+    margin-right: 0.5rem;
+  }
+  
+  .btn-action {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 40px;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  
+  .btn-action:hover {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: rgba(59, 130, 246, 0.4);
+    transform: translateY(-1px);
+  }
+  
+  .dashboard-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.5rem;
+  }
+  
+  .dashboard-subtitle {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .welcome-message {
+    text-align: center;
+    padding: 3rem 2rem;
+  }
+  
+  .welcome-message i {
+    font-size: 4rem;
+    color: #60a5fa;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+  
+  /* Animaciones */
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .kpi-card .kpi-value {
+      font-size: 1.8rem;
+    }
+    .dashboard-table thead th {
+      font-size: 0.7rem;
+      padding: 0.75rem;
+    }
+    .dashboard-table tbody td {
+      padding: 0.75rem;
+      font-size: 0.8rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  
+  <div class="dashboard-title">Panel del Cliente</div>
+  <div class="dashboard-subtitle">
+    <i class="bi bi-person-circle me-1"></i>Bienvenido a tu espacio de control
+  </div>
+
+  {% if sin_vinculo %}
+    <div class="glass-dashboard p-4 welcome-message">
+      <i class="bi bi-link-slash"></i>
+      <h5 class="text-white mb-2">Cuenta pendiente de vinculación</h5>
+      <p class="text-white-50 mb-3">
+        Tu usuario aún no está vinculado a un cliente. Por favor, contacta al administrador para completar tu registro.
+      </p>
+      <div class="alert-glass d-inline-block">
+        <i class="bi bi-info-circle-fill"></i>
+        Solicita vinculación en <strong>/admin → Perfiles</strong> (campo <em>cliente</em>)
+      </div>
+    </div>
+
+  {% else %}
+    
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="glass-dashboard kpi-card">
+          <div class="kpi-icon">
+            <i class="bi bi-basket2"></i>
+          </div>
+          <div class="kpi-title">PEDIDOS TOTALES</div>
+          <div class="kpi-value">{{ k_pedidos_totales }}</div>
+          <div class="kpi-subtitle">Historial completo de pedidos</div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="glass-dashboard kpi-card">
+          <div class="kpi-icon">
+            <i class="bi bi-truck"></i>
+          </div>
+          <div class="kpi-title">EN CURSO</div>
+          <div class="kpi-value">{{ k_en_curso }}</div>
+          <div class="kpi-subtitle">Pendiente · En ruta · En tránsito</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-dashboard table-card">
+      <div class="card-header">
+        <h5 class="m-0">
+          <i class="bi bi-clock-history"></i>
+          Mis pedidos recientes
+        </h5>
+      </div>
+      <div class="table-responsive">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>Pedido</th>
+              <th>Dirección</th>
+              <th>Estado</th>
+              <th>Total</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in pedidos_recientes %}
+              <tr>
+                <td>
+                  <strong>{{ p.0 }}</strong>
+                </td>
+                <td>{{ p.1|default:"—" }}</td>
+                <td>
+                  {% with estado=p.2|default:"—" %}
+                    {% if estado == 'Entregado' %}
+                      <span class="badge-status badge-entregado">
+                        <i class="bi bi-check-circle me-1"></i>{{ estado }}
+                      </span>
+                    {% elif estado == 'En ruta' or estado == 'En tránsito' %}
+                      <span class="badge-status badge-en-ruta">
+                        <i class="bi bi-truck me-1"></i>{{ estado }}
+                      </span>
+                    {% elif estado == 'Pendiente' %}
+                      <span class="badge-status badge-pendiente">
+                        <i class="bi bi-hourglass-split me-1"></i>{{ estado }}
+                      </span>
+                    {% else %}
+                      <span class="badge-status badge-default">{{ estado }}</span>
+                    {% endif %}
+                  {% endwith %}
+                </td>
+                <td class="fw-semibold">${{ p.3 }}</td>
+                <td>{{ p.4|default:"—" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="text-center py-4 text-white-50">
+                  <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+                  No hay pedidos registrados
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex flex-wrap gap-3">
+      <a href="/pedidos/mis/" class="btn-action">
+        <i class="bi bi-list-check me-2"></i>Ver mis pedidos
+      </a>
+      <a href="/pagos/mis/" class="btn-action">
+        <i class="bi bi-credit-card-2-front me-2"></i>Ver mis pagos
+      </a>
+    </div>
+
+  {% endif %}
+  
+</div>
+{% endblock %}

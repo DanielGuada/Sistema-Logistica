@@ -1,0 +1,558 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Point to Point | Dashboard Administrador{% endblock %}
+
+{% block body_class %}admin-cover-page{% endblock %}
+
+{% block extra_css %}
+<style>
+  body.admin-cover-page {
+    background-image: url("{% static 'img/admin_dashboard.png' %}");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  
+  body.admin-cover-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.25) 100%);
+    backdrop-filter: blur(2px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  body.admin-cover-page nav.navbar,
+  body.admin-cover-page .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .page-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.5rem;
+  }
+  
+  .section-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .section-title i {
+    color: #60a5fa;
+    font-size: 1.3rem;
+  }
+
+  .kpi-card {
+    background: rgba(11, 18, 32, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 1.25rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .kpi-card:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    transform: translateY(-3px);
+    box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+  }
+  
+  .kpi-card .kpi-icon {
+    width: 50px;
+    height: 50px;
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+  
+  .kpi-card .kpi-icon i {
+    font-size: 1.6rem;
+    color: #60a5fa;
+  }
+  
+  .kpi-card .kpi-label {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+  }
+  
+  .kpi-card .kpi-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+    line-height: 1.2;
+  }
+  
+  .kpi-card .kpi-trend {
+    font-size: 0.7rem;
+    margin-top: 0.5rem;
+  }
+  
+  .trend-up { color: #34d399; }
+  .trend-down { color: #f87171; }
+
+  .glass-card {
+    background: rgba(11, 18, 32, 0.72);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    transition: all 0.3s ease;
+  }
+  
+  .glass-card .card-header {
+    background: rgba(11, 18, 32, 0.5);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    color: white;
+  }
+  
+  .glass-card .card-header i {
+    color: #60a5fa;
+    margin-right: 0.5rem;
+  }
+  
+  .glass-card .card-body {
+    padding: 1.25rem;
+  }
+
+  .admin-table {
+    width: 100%;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  
+  .admin-table thead th {
+    background: rgba(11, 18, 32, 0.5);
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  .admin-table tbody td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    vertical-align: middle;
+  }
+  
+  .admin-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.05);
+  }
+  
+  .admin-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 50px;
+  }
+  
+  .badge-pagado {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  
+  .badge-pendiente {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+
+  .actions-group {
+    background: rgba(11, 18, 32, 0.5);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 1rem;
+  }
+  
+  .actions-group-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 0.75rem;
+  }
+  
+  .btn-glass {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 40px;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .btn-glass:hover {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: rgba(59, 130, 246, 0.4);
+    transform: translateY(-1px);
+    color: white;
+  }
+  
+  .btn-glass-primary {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: rgba(59, 130, 246, 0.4);
+    color: #60a5fa;
+  }
+  
+  .btn-glass-primary:hover {
+    background: rgba(59, 130, 246, 0.3);
+    border-color: rgba(59, 130, 246, 0.6);
+  }
+  
+  .btn-glass-danger {
+    background: rgba(220, 38, 38, 0.15);
+    border-color: rgba(220, 38, 38, 0.3);
+    color: #fca5a5;
+  }
+  
+  .btn-glass-danger:hover {
+    background: rgba(220, 38, 38, 0.25);
+    border-color: rgba(220, 38, 38, 0.5);
+  }
+
+  .reportes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  
+  .reporte-card {
+    background: rgba(11, 18, 32, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 1rem;
+    text-align: center;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: block;
+  }
+  
+  .reporte-card:hover {
+    background: rgba(59, 130, 246, 0.15);
+    border-color: rgba(59, 130, 246, 0.4);
+    transform: translateY(-3px);
+  }
+  
+  .reporte-card i {
+    font-size: 2rem;
+    color: #60a5fa;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  
+  .reporte-card h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: white;
+    margin: 0 0 0.25rem 0;
+  }
+  
+  .reporte-card p {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.5);
+    margin: 0;
+  }
+
+  .dropdown-menu-glass {
+    background: rgba(11, 18, 32, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 0.5rem;
+  }
+  
+  .dropdown-menu-glass .dropdown-item {
+    color: rgba(255, 255, 255, 0.8);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+  }
+  
+  .dropdown-menu-glass .dropdown-item:hover {
+    background: rgba(59, 130, 246, 0.2);
+    color: white;
+  }
+  
+  .dropdown-menu-glass .dropdown-header {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.7rem;
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .kpi-card, .glass-card, .actions-group, .reporte-card {
+    animation: fadeUp 0.5s ease-out;
+  }
+
+  @media (max-width: 768px) {
+    .page-title {
+      font-size: 1.5rem;
+    }
+    
+    .kpi-card .kpi-value {
+      font-size: 1.5rem;
+    }
+    
+    .admin-table thead th {
+      font-size: 0.65rem;
+      padding: 0.5rem;
+    }
+    
+    .admin-table tbody td {
+      padding: 0.5rem;
+      font-size: 0.75rem;
+    }
+    
+    .btn-glass {
+      padding: 0.4rem 1rem;
+      font-size: 0.75rem;
+    }
+    
+    .reportes-grid {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  
+  <div class="page-title">Dashboard Administrador</div>
+  <div class="text-white-50 small mb-4">
+    <i class="bi bi-bar-chart-steps me-1"></i>Visión general del negocio
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="kpi-card">
+        <div class="kpi-icon">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="kpi-label">Clientes registrados</div>
+        <div class="kpi-value">{{ clientes|default:"0" }}</div>
+        <div class="kpi-trend trend-up">
+          <i class="bi bi-arrow-up-short"></i> +12% este mes
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="kpi-card">
+        <div class="kpi-icon">
+          <i class="bi bi-basket2-fill"></i>
+        </div>
+        <div class="kpi-label">Pedidos totales</div>
+        <div class="kpi-value">{{ pedidos|default:"0" }}</div>
+        <div class="kpi-trend trend-up">
+          <i class="bi bi-arrow-up-short"></i> +8% vs mes anterior
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="kpi-card">
+        <div class="kpi-icon">
+          <i class="bi bi-truck"></i>
+        </div>
+        <div class="kpi-label">Entregas realizadas</div>
+        <div class="kpi-value">{{ entregas|default:"0" }}</div>
+        <div class="kpi-trend trend-up">
+          <i class="bi bi-arrow-up-short"></i> 98.7% a tiempo
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="actions-group">
+        <div class="actions-group-title">
+          <i class="bi bi-lightning-charge me-1"></i>Gestión
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/pedidos/crear/" class="btn-glass btn-glass-primary">
+            <i class="bi bi-plus-circle"></i>Crear pedido
+          </a>
+          <a href="/entregas/asignar/" class="btn-glass">
+            <i class="bi bi-truck"></i>Asignar entrega
+          </a>
+          <a href="/pagos/registrar/" class="btn-glass">
+            <i class="bi bi-credit-card"></i>Registrar pago
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-6">
+      <div class="actions-group">
+        <div class="actions-group-title">
+          <i class="bi bi-shield-lock me-1"></i>Seguridad
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/seguridad/cifrado/" class="btn-glass btn-glass-primary">
+            <i class="bi bi-shield-lock"></i>Ver cifrado (AES-256)
+          </a>
+          <a href="/admin/" class="btn-glass">
+            <i class="bi bi-shield-lock"></i>Panel Django
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions-group mb-4">
+    <div class="actions-group-title">
+      <i class="bi bi-graph-up me-1"></i>Reportes de análisis
+    </div>
+    <div class="reportes-grid">
+      <a href="/reportes/clientes/" class="reporte-card">
+        <i class="bi bi-star-fill"></i>
+        <h4>Clientes frecuentes</h4>
+        <p>Análisis CASE</p>
+      </a>
+      <a href="/reportes/entregas-mes/" class="reporte-card">
+        <i class="bi bi-calendar-month"></i>
+        <h4>Entregas por mes</h4>
+        <p>Análisis PIVOT</p>
+      </a>
+      <a href="/reportes/ranking/" class="reporte-card">
+        <i class="bi bi-trophy-fill"></i>
+        <h4>Ranking repartidores</h4>
+        <p>Análisis RANK</p>
+      </a>
+    </div>
+  </div>
+
+  {% if entregas_transito %}
+  <div class="glass-card mb-4">
+    <div class="card-header">
+      <i class="bi bi-truck"></i> Entregas en tránsito
+      <span class="ms-2 small text-white-50">Requieren atención</span>
+    </div>
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID Entrega</th>
+            <th>Pedido</th>
+            <th>Repartidor</th>
+            <th>Vehículo</th>
+            <th>Fecha salida</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in entregas_transito %}
+          <tr>
+            <td><span class="fw-mono">#{{ e.0 }}</span></td>
+            <td><span class="fw-mono">#{{ e.1 }}</span></td>
+            <td><i class="bi bi-person-badge me-1"></i>{{ e.2 }}</td>
+            <td><i class="bi bi-truck me-1"></i>{{ e.3|default:"—" }}</td>
+            <td><i class="bi bi-calendar3 me-1"></i>{{ e.4|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if pagos_recientes %}
+  <div class="glass-card">
+    <div class="card-header">
+      <i class="bi bi-credit-card"></i> Pagos recientes
+      <span class="ms-2 small text-white-50">Últimas transacciones</span>
+    </div>
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID Pago</th>
+            <th>Pedido</th>
+            <th>Método</th>
+            <th>Monto</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pg in pagos_recientes %}
+          <tr>
+            <td><span class="fw-mono">#{{ pg.0 }}</span></td>
+            <td><span class="fw-mono">#{{ pg.1 }}</span></td>
+            <td>
+              <span class="badge-status badge-pagado">
+                <i class="bi bi-credit-card"></i> {{ pg.2 }}
+              </span>
+            </td>
+            <td class="fw-semibold text-primary">${{ pg.3 }}</td>
+            <td><i class="bi bi-calendar3 me-1"></i>{{ pg.4|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<style>
+  .fw-mono {
+    font-family: monospace;
+    font-weight: 600;
+  }
+  .text-primary {
+    color: #60a5fa !important;
+  }
+</style>
+{% endblock %}
